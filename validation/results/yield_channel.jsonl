@@ -1,0 +1,4 @@
+{"channel_nm": 80.0, "dot_rms_nm": [12.67, 9.3], "orbital_meV": 1.2, "yield_r_half": 0.62, "stderr": 0.028, "median_R": 0.635, "gaussian_equivalent": 0.657}
+{"channel_nm": 60.0, "dot_rms_nm": [13.19, 9.2], "orbital_meV": 1.11, "yield_r_half": 0.613, "stderr": 0.028, "median_R": 0.608, "gaussian_equivalent": 0.647}
+{"channel_nm": 50.0, "dot_rms_nm": [13.64, 9.3], "orbital_meV": 1.042, "yield_r_half": 0.603, "stderr": 0.028, "median_R": 0.595, "gaussian_equivalent": 0.635}
+{"channel_nm": 40.0, "dot_rms_nm": [14.26, 9.56], "orbital_meV": 0.957, "yield_r_half": 0.593, "stderr": 0.028, "median_R": 0.577, "gaussian_equivalent": 0.615}

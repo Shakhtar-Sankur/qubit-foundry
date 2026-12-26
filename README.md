@@ -27,7 +27,8 @@ and is checked against exact results and against measured devices.
 | Validation against a published few-electron silicon device | first device done (below) |
 | Tunnel coupling from the anticrossing gap versus detuning | done, tested |
 | Valley splitting: reduction by atomic interface steps, vertical gate field | done, tested (flat-interface strength is an input) |
-| Double-dot design workflow (barrier gate to t and J) | done, design demonstration (below) |
+| Double-dot design workflow (barrier gate to t and J) | done, design demonstration (below; corrected 26 Dec) |
+| Qubit Yield Designer: valley-splitting yield over random interface steps | phase 1 done, tested against an exact yield |
 | GPU path for large 3D grids | planned |
 
 ## Validation: Princeton silicon MOS double dot
@@ -57,85 +58,109 @@ the predictions fall within the range of the measurements, not that they reprodu
 estimate for a 50 x 80 nm hard-wall box gives 0.93 meV against the measured 1.2 meV first excitation (the real
 confinement is softer at the edges and harder in the middle; this needs the gate voltages, which the paper does not give).
 
-## Design demonstration: tuning a double dot with the barrier gate
+## Design demonstrations on the Princeton layout
 
-This is not a validation. The Princeton paper gives the layout but not the gate voltages, and the tunnel-coupling
+These are not validations. The Princeton paper gives the layout but not the operating voltages, and the tunnel-coupling
 papers we checked (Intel Tunnel Falls, arXiv:2607.09638; a SiMOS exchange device, arXiv:1907.08523) give voltages but
-not the gate geometry. So the numbers below show what the code does on a realistic layout; they are not compared with
-a measurement.
+not the gate geometry, so the numbers below show what the code does on a realistic layout and are not compared with a
+measurement.
 
-`validation/double_dot_design.py` builds the Princeton layout from closed-form gates (plungers at 1000 mV, outer
-barriers at 500 mV, poly screening gates at 0 V), sweeps the middle barrier gate V_TM, and for each voltage computes:
+Gate model (`qubitfoundry/layouts.py`): closed-form gate potentials, with each aluminium gate acting on the silicon only
+through the channel opening between the poly screening gates (elsewhere the screening gates lie underneath and block it).
+The voltage pattern TL = TR = 500, PL = 1000, PR = 980, TM = 650 is scaled by one factor so that the left dot's first
+excited orbital is 1.2 meV, the value Kim et al. measured; voltages below are in these calibrated model units. The model
+has no electron layer or interface charge, so it gives no reliable absolute vertical field.
 
-- the barrier height between the dots,
-- the tunnel coupling t, as half the smallest gap between the two lowest states as the detuning is swept,
-- the exchange J between two electrons by full configuration interaction (24 orbitals, 1 nm grid).
+Correction, 26 December 2026: the first version of these demonstrations let every aluminium gate act across the whole
+simulation box, so across the channel the dot was held only by the box edge (rms 7.5 x 17.5 nm). That version reported
+exchange rising to about 10 GHz; it was wrong and is replaced by the numbers below.
 
-| V_TM (mV) | barrier (meV) | t (µeV) | J (µeV) | J/h |
+### Tuning a double dot with the barrier gate
+
+`validation/double_dot_design.py` sweeps the middle barrier gate V_TM (plungers equal) and computes the barrier height,
+the tunnel coupling t (half the smallest gap between the two lowest states as the detuning is swept) and the exchange J
+between two electrons by full configuration interaction (24 orbitals, 1 nm grid).
+
+| V_TM (model mV) | barrier (meV) | t (µeV) | J (µeV) | J/h |
 |---|---|---|---|---|
-| 650 | 6.11 | 0.87 | below resolution | - |
-| 660 | 5.20 | 2.04 | below resolution | - |
-| 670 | 4.32 | 4.81 | 0.0087 | 2.1 MHz |
-| 680 | 3.47 | 11.4 | 0.078 | 18.9 MHz |
-| 690 | 2.66 | 26.7 | 0.45 | 109 MHz |
-| 700 | 1.89 | 60.1 | 2.76 | 668 MHz |
-| 710 | 1.18 | 123 | 18.1 | 4.4 GHz |
-| 720 | 0.53 | 217 | 43.8 | 10.6 GHz |
-| 750 | 0 | dots merged | - | - |
+| 85 | 2.21 | 3.7 | 0.00004 | 9 kHz |
+| 91 | 1.68 | 9.7 | 0.00016 | 39 kHz |
+| 97 | 1.18 | 25.2 | 0.00068 | 164 kHz |
+| 103 | 0.70 | 60.6 | 0.0028 | 0.67 MHz |
+| 109 | 0.27 | 122 | 0.010 | 2.4 MHz |
+| 115 | 0 | 199 | 0.035 | 8.4 MHz |
 
 ![t and J versus the barrier gate](validation/results/double_dot_sweep.png)
 
 What it shows:
 
-- t grows exponentially with the barrier gate, one decade per 29 mV (d ln t / dV = 0.080 per mV). Intel reports t
-  going from 56 to 99 µeV over 10 mV on its own device (0.057 per mV): the same order of magnitude, for a different
-  device, so this is a sanity check on scale and nothing more.
-- J switches on over about 50 mV, from below 1 MHz to about 10 GHz, which is the range exchange gates are run in.
-- Between 720 and 750 mV the barrier disappears and the two dots merge; the solver reports this instead of
-  returning a meaningless t.
-- The first excited orbital stays at 0.49 meV across the sweep, so the barrier gate tunes the coupling without
-  changing the dots.
+- t grows exponentially with the barrier gate (one decade per 17 model mV) and covers the range measured in real devices
+  (for example 56-99 µeV in Intel's Tunnel Falls); the slope per mV is not comparable with experiment because the
+  voltages are calibrated model units.
+- J stays far below the simple estimate 4t^2/U. With the orbital spacing at the measured 1.2 meV and a charging energy
+  near the measured 8 meV, Coulomb repulsion dominates and keeps the two electrons apart, which strongly suppresses
+  exchange; this is the known behaviour of weakly confined silicon dots. J is converged: 24 and 36 orbitals agree within 1%.
+- Getting a usable exchange from this layout would need tighter dots or a lower charging energy, which is the kind of
+  question this workflow is for.
 
-Accuracy: the tunnel-coupling solver is checked against the exact double square well (below). J changes by about
-5% between 20 and 30 orbitals; below 0.01 µeV it is under the numerical resolution and is not reported.
+### How atomic steps cut the valley splitting
 
-## Design demonstration: how atomic steps cut the valley splitting
+A silicon spin qubit needs its two lowest valley states well separated; too small a valley splitting is one of the main
+reasons silicon qubits fail. Each atomic step at the interface (one monolayer, 0.136 nm) shifts the phase of the valley
+coupling by 0.84 pi, so a dot sitting over steps averages contributions that partly cancel: E_VS = E_VS,flat x |R|, with R
+the dot-weighted average of the step phase (`qubitfoundry/valley.py`). |R| needs no fitted parameter and the code
+reproduces the exact results for a step and for a staircase (tests below); E_VS,flat is not computed here.
 
-A silicon spin qubit needs its two lowest valley states well separated (valley splitting E_VS above the qubit's
-operating energies); too small a splitting is one of the main reasons silicon qubits fail. At a flat Si/SiO2 interface
-E_VS grows with the vertical field pressing the electron against it. Each atomic step (one monolayer, 0.136 nm)
-shifts the phase of the valley coupling by 0.84 pi, so a dot sitting over steps averages contributions that partly
-cancel: E_VS = E_VS,flat(F) x |R|, with R the dot-weighted average of the step phase (`qubitfoundry/valley.py`).
-
-|R| needs no fitted parameter: it follows from the dot's wavefunction and the step layout, and the code reproduces
-the exact results for a step and for a regular staircase under a harmonic dot (tests below). The flat-interface
-strength per unit field is not computed here; it enters as an explicit input.
-
-`validation/valley_design.py` takes the left dot of the Princeton layout (rms size 7.5 x 17.5 nm, first excited orbital
-0.64 meV, gate field 3.4 MV/m at the interface from the closed-form gates, no depletion charge) and draws 400 random
-step layouts per row:
+`validation/valley_design.py` takes the calibrated left dot (rms 12.7 x 9.3 nm, first excited orbital 1.2 meV) and draws
+400 random step layouts per row:
 
 | interface steps | median abs(R) | 10th percentile | dots keeping more than half of E_VS,flat |
 |---|---|---|---|
-| miscut 0.05 deg (terraces 156 nm), random direction and position | 1.00 | 0.44 | 87% |
-| miscut 0.1 deg (78 nm) | 0.89 | 0.37 | 84% |
-| miscut 0.2 deg (39 nm) | 0.48 | 0.27 | 47% |
-| miscut 0.3 deg (26 nm) | 0.26 | 0.12 | 20% |
-| miscut 0.5 deg (16 nm) | 0.03 | 0.005 | 0% |
-| random steps, mean terrace 200 nm, meandering edges | 1.00 | 0.57 | 92% |
-| random steps, mean terrace 100 nm | 1.00 | 0.39 | 84% |
-| random steps, mean terrace 50 nm | 0.84 | 0.29 | 74% |
-| random steps, mean terrace 25 nm | 0.58 | 0.22 | 59% |
+| miscut 0.05 deg (terraces 156 nm), random direction and position | 1.00 | 0.54 | 91% |
+| miscut 0.1 deg (78 nm) | 0.94 | 0.40 | 87% |
+| miscut 0.2 deg (39 nm) | 0.64 | 0.27 | 65% |
+| miscut 0.3 deg (26 nm) | 0.39 | 0.24 | 20% |
+| miscut 0.5 deg (16 nm) | 0.13 | 0.09 | 0% |
+| random steps, mean terrace 200 nm, meandering edges | 1.00 | 0.70 | 96% |
+| random steps, mean terrace 100 nm | 1.00 | 0.42 | 87% |
+| random steps, mean terrace 50 nm | 0.87 | 0.32 | 79% |
+| random steps, mean terrace 25 nm | 0.63 | 0.24 | 62% |
 
-What it shows: for this dot size, substrates within about 0.1 deg of (100) keep most of the valley splitting in most
-dots, and by 0.3 deg most dots lose most of it; the spread from dot to dot is large at every miscut, which is why valley
-splitting varies so much between nominally identical devices. Regular staircases hurt more than randomly spaced steps
-of the same mean density, because a regular staircase always puts steps under the dot.
+Substrates within about 0.1 deg of (100) keep most of the valley splitting in most dots; by 0.3 deg most dots lose more
+than half of it; the spread from dot to dot is large at every miscut, which is why valley splitting varies so much
+between nominally identical devices. Context, not a validation: Yang et al. (Nature Communications 4, 2069 (2013))
+measured E_VS of 0.3-0.8 meV and report that flat-interface calculations exceed their values by more than 1 meV, which
+they attribute to interface roughness.
 
-Context, not a validation: Yang et al. (Nature Communications 4, 2069 (2013)) measured E_VS of 0.3-0.8 meV in a
-silicon MOS dot, and report that flat-interface calculations exceed the measured values by more than 1 meV, which they
-attribute to interface roughness; reduction factors of this size are what the step model gives for terraces of a few
-tens of nm. Their device geometry is not given in enough detail to compute it here.
+## Qubit Yield Designer (phase 1)
+
+Steps at the interface fall where no one controls them, so one gate design gives a spread of valley splittings across a
+wafer. `qubitfoundry/yielddesign.py` scores a design by its yield: the fraction of devices whose dot keeps at least a
+target fraction of the flat-interface splitting (or, equivalently for any flat-interface coefficient, a target field x
+|R|). Every design is scored on the same set of step layouts, so differences between designs are not sampling noise.
+
+- The Monte Carlo yield is checked against an exact yield (round harmonic dot, staircase at a random position, closed-form
+  terrace sum) in `test_yield_estimator_against_exact`.
+- For elliptical harmonic dots the yield is computed exactly (`gaussian_yield`): across steps at angle phi the dot looks
+  like a 1D Gaussian of width sqrt(lx^2 cos^2 phi + ly^2 sin^2 phi). For the real Princeton dot this gives 66% at 0.2 deg
+  against 64.5% from the full Monte Carlo on the real wavefunction.
+
+Yield map (fraction of dots keeping more than half of E_VS,flat; `validation/yield_map.py`):
+
+| dot rms (nm) | 0.05 deg | 0.1 deg | 0.2 deg | 0.3 deg | 0.5 deg |
+|---|---|---|---|---|---|
+| 4 x 4 | 97% | 94% | 88% | 81% | 69% |
+| 8 x 8 | 94% | 88% | 76% | 62% | 0% |
+| 8 x 16 | 91% | 81% | 58% | 21% | 0% |
+| 12 x 12 | 91% | 81% | 62% | 0% | 0% |
+| 16 x 16 | 88% | 76% | 38% | 0% | 0% |
+| 16 x 48 | 74% | 28% | 3% | 0% | 0% |
+
+Design rule: small, round dots keep their valley splitting; elongated dots lose it fast. On the real gate model,
+narrowing the Princeton channel from 80 to 40 nm at fixed voltages makes the dot slightly larger and softer, not rounder
+(yield 62% to 59% at 0.2 deg, `validation/yield_channel.py`), so the channel alone is not the lever; the plunger size and
+voltages are. Next phases: optimise gate dimensions and voltages for yield, then robust double-dot design (two dots and
+their tunnel coupling) under +-2 nm lithography variation.
 
 ## Tests with exact answers
 
@@ -151,6 +176,7 @@ tens of nm. Their device geometry is not given in enough detail to compute it he
 | `test_tunnel_coupling_against_exact_double_well` | tunnel coupling of a double square well against the exact splitting from the transcendental equation, at two grid spacings | +2.7% at 0.25 nm; extrapolated within 0.1% |
 | `test_valley_single_step_against_exact` | valley reduction factor for a straight monolayer step at four positions under a harmonic dot, against the exact Gaussian weights | within 2e-4 |
 | `test_valley_staircase_against_exact` | regular staircases (miscut 0.2-2 deg, terraces 4-39 nm) against the exact sum over terraces | within 2.3e-3 |
+| `test_yield_estimator_against_exact` | Monte Carlo valley-splitting yield over random staircase positions against the exact yield from the closed-form terrace sum | within 3 standard errors |
 | `test_two_electron_ci_against_exact_relative_motion` | singlet, triplet and exchange of two electrons in a harmonic trap against the separated centre-of-mass + relative-motion solution | within 0.02 meV |
 
 Run them with `python -m pytest tests` (numpy and scipy are the only dependencies).

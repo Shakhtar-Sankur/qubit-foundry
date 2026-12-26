@@ -163,3 +163,16 @@ def test_valley_staircase_against_exact():
         cdf = lambda u: 0.5 * (1 + erf(u / l))
         exact = sum((cdf(offset + (k + 1) * L) - cdf(offset + k * L)) * np.exp(-1j * THETA * k) for k in range(-60, 61))
         assert abs(R - exact) < 3e-3, (miscut, R, exact)
+
+
+def test_yield_estimator_against_exact():
+    """Monte Carlo yield over random staircase positions (and random directions, irrelevant for a round dot)
+    against the exact yield from the closed-form terrace sum, within 3 binomial standard errors."""
+    from qubitfoundry.yielddesign import StepEnsemble, dot_yield, exact_gaussian_yield, gaussian_staircase_R
+    g, psi, l = _gaussian_dot(dx=0.5, half=36.0)
+    assert abs(gaussian_staircase_R(l, 0.5, [0.0])[0] - 0.2228) < 1e-3     # same value as the staircase test
+    for miscut, r_min in ((0.2, 0.5), (0.3, 0.3)):
+        ens = StepEnsemble(600, seed=3, miscut_deg=miscut)
+        p, se = dot_yield(ens.reduction(g, psi, oversample=8), r_min=r_min)
+        exact = exact_gaussian_yield(l, miscut, r_min)
+        assert abs(p - exact) < 3 * max(se, 0.01), (miscut, p, se, exact)
