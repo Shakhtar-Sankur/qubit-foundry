@@ -1,0 +1,2 @@
+{"params": {"h": 4.0}, "cells": 541161, "seconds": 221.5, "E_C_meV": 7.905, "C_sigma_aF": 20.268, "lever": {"poly": 0.5798, "source": 0.1466, "dot_R": 0.1101, "PL": 0.0669, "TM": 0.0343, "TL": 0.0336, "drain": 0.0143, "PR": 0.0063, "source_gate": 0.0061, "TR": 0.0016, "drain_gate": 0.0004}}
+{"measured": {"E_C": [7.6, 7.9], "lever_PL": 0.067, "lever_PR": 0.059, "E_orb": 1.2}, "orbital_hard_wall_meV": [0.925, 2.369]}

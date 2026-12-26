@@ -73,3 +73,33 @@ def test_two_electron_ci_against_exact_relative_motion():
     assert abs(info['singlet'][0] - Es) < 0.02, (info['singlet'][0], Es)
     assert abs(info['triplet'][0] - Et) < 0.02, (info['triplet'][0], Et)
     assert abs(J - (Et - Es)) < 0.02, (J, Et - Es)
+
+
+def test_parallel_plate_capacitance():
+    """Plates spanning a box with zero-flux sides: C = eps0 eps A / d exactly."""
+    from qubitfoundry.capacitance import Box3D, capacitance_matrix, EPS0_AF_PER_NM
+    h = 2.0
+    b = Box3D(0, 38, 0, 38, 0, 40, h)
+    eps = np.full(b.shape, 3.9)
+    lo = b.Z < 0.5 * h + 1e-9; hi = b.Z > 40 - 0.5 * h - 1e-9
+    names, C = capacitance_matrix(b, eps, {'a': lo, 'b': hi})
+    A = (b.shape[0] * h) * (b.shape[1] * h)
+    d = 40.0                      # centre-to-centre distance between the two plate cell layers
+    exact = EPS0_AF_PER_NM * 3.9 * A / d
+    assert abs(C[0, 0] - exact) / exact < 1e-6, (C[0, 0], exact)
+    assert abs(C[0, 1] + exact) / exact < 1e-6
+
+
+def test_concentric_sphere_capacitance_converges():
+    """Sphere inside a grounded shell, C = 4 pi eps0 / (1/a - 1/b). A sphere made of cubes is slightly too
+    small, so C comes out low; the error must shrink as the grid is refined (13% at h = a/3, 9% at h = a/6)."""
+    from qubitfoundry.capacitance import Box3D, capacitance_matrix, EPS0_AF_PER_NM
+    a, bb = 6.0, 14.0
+    exact = 4 * np.pi * EPS0_AF_PER_NM / (1 / a - 1 / bb)
+    errs = []
+    for h in (2.0, 1.0):
+        box = Box3D(-16, 16, -16, 16, -16, 16, h)
+        r = np.sqrt(box.X**2 + box.Y**2 + box.Z**2)
+        names, C = capacitance_matrix(box, np.ones(box.shape), {'s': r <= a, 'shell': r >= bb})
+        errs.append(abs(C[0, 0] - exact) / exact)
+    assert errs[1] < errs[0] and errs[1] < 0.10, errs
