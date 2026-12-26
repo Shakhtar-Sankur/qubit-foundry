@@ -1,0 +1,10 @@
+{"V_TM_mV": 650.0, "t_ueV": 0.8723, "J_ueV": -0.00024, "J_MHz": -0.059, "barrier_meV": 6.108, "orbital_meV": 0.485, "seconds": 8.7}
+{"V_TM_mV": 660.0, "t_ueV": 2.0402, "J_ueV": 0.00078, "J_MHz": 0.188, "barrier_meV": 5.198, "orbital_meV": 0.486, "seconds": 8.8}
+{"V_TM_mV": 670.0, "t_ueV": 4.809, "J_ueV": 0.00867, "J_MHz": 2.097, "barrier_meV": 4.318, "orbital_meV": 0.486, "seconds": 8.7}
+{"V_TM_mV": 680.0, "t_ueV": 11.3733, "J_ueV": 0.07817, "J_MHz": 18.902, "barrier_meV": 3.471, "orbital_meV": 0.486, "seconds": 8.6}
+{"V_TM_mV": 690.0, "t_ueV": 26.6646, "J_ueV": 0.45052, "J_MHz": 108.935, "barrier_meV": 2.661, "orbital_meV": 0.487, "seconds": 8.7}
+{"V_TM_mV": 700.0, "t_ueV": 60.1283, "J_ueV": 2.76333, "J_MHz": 668.169, "barrier_meV": 1.894, "orbital_meV": 0.487, "seconds": 8.0}
+{"V_TM_mV": 710.0, "t_ueV": 123.1554, "J_ueV": 18.12673, "J_MHz": 4383.026, "barrier_meV": 1.179, "orbital_meV": 0.488, "seconds": 8.1}
+{"V_TM_mV": 720.0, "t_ueV": 216.8542, "J_ueV": 43.79572, "J_MHz": 10589.761, "barrier_meV": 0.529, "orbital_meV": 0.488, "seconds": 7.8}
+{"V_TM_mV": 750.0, "merged": true, "barrier_meV": 0.0, "note": "no anticrossing inside the detuning window: the dots may have merged into one"}
+{"dln_t_per_mV": 0.08041, "mV_per_decade_t": 28.6}

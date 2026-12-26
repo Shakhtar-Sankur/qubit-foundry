@@ -103,3 +103,23 @@ def test_concentric_sphere_capacitance_converges():
         names, C = capacitance_matrix(box, np.ones(box.shape), {'s': r <= a, 'shell': r >= bb})
         errs.append(abs(C[0, 0] - exact) / exact)
     assert errs[1] < errs[0] and errs[1] < 0.10, errs
+
+
+def test_tunnel_coupling_against_exact_double_well():
+    """Anticrossing tunnel coupling of a double square well (hard walls, finite barrier) against the exact
+    transcendental solution. The sharp barrier gives first-order grid error, so two grids are extrapolated."""
+    from qubitfoundry.doubledot import square_double_well_splitting, tunnel_coupling
+    L, b, V0, hw = 40.0, 8.0, 5.0, 6.0
+    exact = square_double_well_splitting(L, b, V0)
+    vals = []
+    for dx in (0.5, 0.25):
+        x = np.arange(-L + dx, L - dx + 1e-9, dx)
+        y = np.arange(-25, 25 + 1e-9, 0.5)
+        g = Grid2D(x, y)
+        U = np.where(np.abs(g.X) < b / 2, V0, 0.0) + hw**2 * g.Y**2 / (4 * T)
+        t, eps0 = tunnel_coupling(g, U, (-(L + b / 2) / 2, (L + b / 2) / 2), eps_window=0.5)
+        assert abs(eps0) < 1e-4            # symmetric wells anticross at zero detuning
+        vals.append(2 * t)
+    assert abs(vals[1] - exact) / exact < 0.03, (vals, exact)
+    extrapolated = 2 * vals[1] - vals[0]
+    assert abs(extrapolated - exact) / exact < 0.005, (extrapolated, exact)
