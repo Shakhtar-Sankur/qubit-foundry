@@ -1,10 +1,10 @@
-{"dot_centre_nm": [15.29, -0.0], "dot_rms_nm": [12.67, 9.3], "orbital_meV": 1.2}
-{"steps": "miscut", "miscut_deg": 0.05, "median_R": 0.999, "p10_R": 0.537, "frac_R_above_half": 0.907}
-{"steps": "miscut", "miscut_deg": 0.1, "median_R": 0.941, "p10_R": 0.395, "frac_R_above_half": 0.868}
-{"steps": "miscut", "miscut_deg": 0.2, "median_R": 0.637, "p10_R": 0.274, "frac_R_above_half": 0.645}
-{"steps": "miscut", "miscut_deg": 0.3, "median_R": 0.387, "p10_R": 0.237, "frac_R_above_half": 0.195}
-{"steps": "miscut", "miscut_deg": 0.5, "median_R": 0.128, "p10_R": 0.088, "frac_R_above_half": 0.0}
-{"steps": "random", "mean_terrace_nm": 200.0, "median_R": 1.0, "p10_R": 0.696, "frac_R_above_half": 0.958}
-{"steps": "random", "mean_terrace_nm": 100.0, "median_R": 0.997, "p10_R": 0.415, "frac_R_above_half": 0.868}
-{"steps": "random", "mean_terrace_nm": 50.0, "median_R": 0.868, "p10_R": 0.324, "frac_R_above_half": 0.79}
-{"steps": "random", "mean_terrace_nm": 25.0, "median_R": 0.628, "p10_R": 0.24, "frac_R_above_half": 0.62}
+{"dot_centre_nm": [12.32, -0.0], "dot_rms_nm": [7.17, 5.66], "orbital_meV": 3.845}
+{"steps": "miscut", "miscut_deg": 0.05, "median_R": 1.0, "p10_R": 0.763, "frac_R_above_half": 0.943}
+{"steps": "miscut", "miscut_deg": 0.1, "median_R": 0.998, "p10_R": 0.622, "frac_R_above_half": 0.917}
+{"steps": "miscut", "miscut_deg": 0.2, "median_R": 0.881, "p10_R": 0.294, "frac_R_above_half": 0.767}
+{"steps": "miscut", "miscut_deg": 0.3, "median_R": 0.659, "p10_R": 0.285, "frac_R_above_half": 0.685}
+{"steps": "miscut", "miscut_deg": 0.5, "median_R": 0.424, "p10_R": 0.244, "frac_R_above_half": 0.315}
+{"steps": "random", "mean_terrace_nm": 200.0, "median_R": 1.0, "p10_R": 0.891, "frac_R_above_half": 0.975}
+{"steps": "random", "mean_terrace_nm": 100.0, "median_R": 1.0, "p10_R": 0.603, "frac_R_above_half": 0.925}
+{"steps": "random", "mean_terrace_nm": 50.0, "median_R": 0.986, "p10_R": 0.415, "frac_R_above_half": 0.855}
+{"steps": "random", "mean_terrace_nm": 25.0, "median_R": 0.818, "p10_R": 0.286, "frac_R_above_half": 0.733}

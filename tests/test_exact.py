@@ -176,3 +176,17 @@ def test_yield_estimator_against_exact():
         p, se = dot_yield(ens.reduction(g, psi, oversample=8), r_min=r_min)
         exact = exact_gaussian_yield(l, miscut, r_min)
         assert abs(p - exact) < 3 * max(se, 0.01), (miscut, p, se, exact)
+
+
+def test_layout_defaults_reproduce_princeton():
+    """The generalised layout with default arguments is the Princeton layout: gate centres every 60 nm and the same
+    potential as the explicit gate list."""
+    from qubitfoundry.layouts import princeton, potential, nominal, centres
+    from qubitfoundry.electrostatics import Gate
+    assert centres() == dict(TL=-60.0, PL=0.0, TM=60.0, PR=120.0, TR=180.0)
+    g = Grid2D(np.arange(-60, 181, 4.0), np.arange(-40, 41, 4.0))
+    V = nominal()
+    al = [Gate(n, c - 25, c + 25, -40, 40, V[n]) for n, c in (('TL', -60), ('PL', 0), ('TM', 60), ('PR', 120), ('TR', 180))]
+    poly = [Gate('a', -2000, 2000, 40, 2000, 0.0), Gate('b', -2000, 2000, -2000, -40, 0.0)]
+    ref = -(gate_potential(g.X, g.Y, 52.0, al) + gate_potential(g.X, g.Y, 30.0, poly))
+    assert np.max(np.abs(potential(g, V) - ref)) < 1e-12

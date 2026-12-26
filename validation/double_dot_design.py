@@ -18,7 +18,7 @@ sys.path.insert(0, __file__.rsplit('/validation', 1)[0])
 from qubitfoundry.quantum import Grid2D, exchange
 from qubitfoundry.doubledot import tunnel_coupling
 
-from qubitfoundry.layouts import potential as layout_potential, P, calibrated
+from qubitfoundry.layouts import potential as layout_potential, P, nominal
 
 X_L, X_R = 0.0, 2 * P               # dot centres under PL and PR
 
@@ -32,7 +32,7 @@ def run(v_tm_list, h=1.0, n_orb=24):
     x = np.arange(-110, 2 * P + 110 + 1e-9, h)
     y = np.arange(-60, 60 + 1e-9, h)
     g = Grid2D(x, y)
-    base = calibrated(PR=calibrated()['PL'])          # symmetric plungers; voltages from qubitfoundry.layouts
+    base = nominal(PR=1000.0)                          # symmetric plungers; nominal voltages, qubitfoundry.layouts
     rows = []
     for vtm in v_tm_list:
         V = dict(base, TM=float(vtm))
@@ -54,7 +54,7 @@ def run(v_tm_list, h=1.0, n_orb=24):
 
 
 if __name__ == '__main__':
-    v = [float(a) for a in sys.argv[1:]] or list(np.arange(85.0, 117.0, 3.0))
+    v = [float(a) for a in sys.argv[1:]] or list(np.arange(600.0, 820.0, 20.0))
     rows = run(v)
     ok = [r for r in rows if not r.get('merged')]
     lt = np.log([r['t_ueV'] for r in ok]); vv = np.array([r['V_TM_mV'] for r in ok])

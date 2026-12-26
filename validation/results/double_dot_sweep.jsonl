@@ -1,12 +1,12 @@
-{"V_TM_mV": 85.0, "t_ueV": 3.6964, "J_ueV": 4e-05, "J_MHz": 0.009, "barrier_meV": 2.214, "orbital_meV": 1.192, "seconds": 19.5}
-{"V_TM_mV": 88.0, "t_ueV": 5.9815, "J_ueV": 8e-05, "J_MHz": 0.019, "barrier_meV": 1.946, "orbital_meV": 1.088, "seconds": 23.0}
-{"V_TM_mV": 91.0, "t_ueV": 9.6982, "J_ueV": 0.00016, "J_MHz": 0.039, "barrier_meV": 1.683, "orbital_meV": 0.984, "seconds": 13.2}
-{"V_TM_mV": 94.0, "t_ueV": 15.6992, "J_ueV": 0.00033, "J_MHz": 0.08, "barrier_meV": 1.427, "orbital_meV": 0.886, "seconds": 11.5}
-{"V_TM_mV": 97.0, "t_ueV": 25.2083, "J_ueV": 0.00068, "J_MHz": 0.164, "barrier_meV": 1.177, "orbital_meV": 0.804, "seconds": 11.3}
-{"V_TM_mV": 100.0, "t_ueV": 39.7307, "J_ueV": 0.00138, "J_MHz": 0.334, "barrier_meV": 0.935, "orbital_meV": 0.746, "seconds": 10.8}
-{"V_TM_mV": 103.0, "t_ueV": 60.6042, "J_ueV": 0.00277, "J_MHz": 0.669, "barrier_meV": 0.7, "orbital_meV": 0.721, "seconds": 12.0}
-{"V_TM_mV": 106.0, "t_ueV": 88.245, "J_ueV": 0.00541, "J_MHz": 1.308, "barrier_meV": 0.477, "orbital_meV": 0.733, "seconds": 11.9}
-{"V_TM_mV": 109.0, "t_ueV": 121.7143, "J_ueV": 0.01007, "J_MHz": 2.434, "barrier_meV": 0.265, "orbital_meV": 0.778, "seconds": 11.4}
-{"V_TM_mV": 112.0, "t_ueV": 159.1401, "J_ueV": 0.01901, "J_MHz": 4.597, "barrier_meV": 0.07, "orbital_meV": 0.85, "seconds": 11.8}
-{"V_TM_mV": 115.0, "t_ueV": 198.5461, "J_ueV": 0.03488, "J_MHz": 8.434, "barrier_meV": 0.0, "orbital_meV": 0.941, "seconds": 11.1}
-{"dln_t_per_mV": 0.13625, "mV_per_decade_t": 16.9}
+{"V_TM_mV": 600.0, "t_ueV": 0.0001, "J_ueV": -0.0, "J_MHz": -0.0, "barrier_meV": 15.709, "orbital_meV": 4.174, "seconds": 12.2}
+{"V_TM_mV": 620.0, "t_ueV": 0.0004, "J_ueV": -0.0, "J_MHz": -0.0, "barrier_meV": 13.92, "orbital_meV": 4.037, "seconds": 10.8}
+{"V_TM_mV": 640.0, "t_ueV": 0.0014, "J_ueV": -0.0, "J_MHz": -0.0, "barrier_meV": 12.164, "orbital_meV": 3.88, "seconds": 10.1}
+{"V_TM_mV": 660.0, "t_ueV": 0.0055, "J_ueV": -0.0, "J_MHz": -0.0, "barrier_meV": 10.446, "orbital_meV": 3.698, "seconds": 10.6}
+{"V_TM_mV": 680.0, "t_ueV": 0.0229, "J_ueV": 0.0, "J_MHz": 0.0, "barrier_meV": 8.77, "orbital_meV": 3.48, "seconds": 9.5}
+{"V_TM_mV": 700.0, "t_ueV": 0.0997, "J_ueV": 0.0, "J_MHz": 0.0, "barrier_meV": 7.141, "orbital_meV": 3.203, "seconds": 9.7}
+{"V_TM_mV": 720.0, "t_ueV": 0.4638, "J_ueV": 0.0, "J_MHz": 0.0, "barrier_meV": 5.562, "orbital_meV": 2.813, "seconds": 10.0}
+{"V_TM_mV": 740.0, "t_ueV": 2.3364, "J_ueV": 1e-05, "J_MHz": 0.003, "barrier_meV": 4.039, "orbital_meV": 2.224, "seconds": 9.7}
+{"V_TM_mV": 760.0, "t_ueV": 12.9621, "J_ueV": 0.00022, "J_MHz": 0.054, "barrier_meV": 2.591, "orbital_meV": 1.505, "seconds": 9.5}
+{"V_TM_mV": 780.0, "t_ueV": 73.3925, "J_ueV": 0.00321, "J_MHz": 0.776, "barrier_meV": 1.228, "orbital_meV": 1.018, "seconds": 10.2}
+{"V_TM_mV": 800.0, "t_ueV": 256.9486, "J_ueV": 0.03552, "J_MHz": 8.589, "barrier_meV": 0.0, "orbital_meV": 1.215, "seconds": 8.9}
+{"dln_t_per_mV": 0.0749, "mV_per_decade_t": 30.7}

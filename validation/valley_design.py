@@ -1,36 +1,38 @@
 """Valley splitting on the Princeton layout: how much do atomic steps at the Si/SiO2 interface cut it?
 
 Design demonstration, not a validation. The left dot of the Princeton silicon MOS double dot (arXiv:1810.06516) in
-the screened-gate model of qubitfoundry.layouts, with voltages scaled so its first excited orbital is the measured
-1.2 meV. For that dot we compute |R|, the step reduction factor of the intervalley coupling, for many random step
-layouts: regular staircases from substrate miscuts of 0.05-0.5 degrees in random directions and positions, and
-randomly spaced monolayer steps (mean terrace 25-200 nm) with meandering edges.
+the screened-gate model at the nominal voltages of qubitfoundry.layouts, on a grid covering all five gates. For that
+dot we compute |R|, the step reduction factor of the intervalley coupling, for many random step layouts: regular
+staircases from substrate miscuts of 0.05-0.5 degrees in random directions and positions, and randomly spaced
+monolayer steps (mean terrace 25-200 nm) with meandering edges.
 
 E_VS = E_VS,flat * |R|. |R| needs no fitted parameter; E_VS,flat is not computed here.
 """
 import sys, json
 import numpy as np
 sys.path.insert(0, __file__.rsplit('/validation', 1)[0])
-from qubitfoundry.quantum import Grid2D, single_particle
-from qubitfoundry.layouts import potential, calibrated
+from qubitfoundry.layouts import potential, nominal, device_grid, left_dot
 from qubitfoundry.valley import step_factor, staircase, random_terraces
+from qubitfoundry.yielddesign import crop_dot
 
 
-def left_dot(h=0.5):
-    x = np.arange(-70, 70 + 1e-9, h); y = np.arange(-50, 50 + 1e-9, h)
-    g = Grid2D(x, y)
-    U = potential(g, calibrated()); U -= U.min()
-    E, psi = single_particle(g, U, n_states=2)
-    return g, E, psi[0]
-
-
-def main(n_real=400, seed=1):
-    g, E, psi0 = left_dot()
+def dot(geom=None, chan=80.0, h=0.5):
+    geom = geom or {}
+    g = device_grid(h=h, **{k: geom[k] for k in ('w_plunger', 'w_barrier', 'gap') if k in geom})
+    U = potential(g, nominal(), chan, **geom); U -= U.min()
+    E0, E1, psi0, w = left_dot(g, U, **{k: geom[k] for k in ('w_plunger', 'w_barrier', 'gap') if k in geom})
     rho = np.abs(psi0) ** 2
     xc, yc = float(np.sum(rho * g.X) * g.dA), float(np.sum(rho * g.Y) * g.dA)
     sx = float(np.sqrt(np.sum(rho * (g.X - xc) ** 2) * g.dA)); sy = float(np.sqrt(np.sum(rho * (g.Y - yc) ** 2) * g.dA))
-    print(json.dumps(dict(dot_centre_nm=[round(xc, 2), round(yc, 2)], dot_rms_nm=[round(sx, 2), round(sy, 2)],
-                          orbital_meV=round(float(E[1] - E[0]), 3))), flush=True)
+    gc, pc = crop_dot(g, psi0)
+    return dict(grid=gc, psi=pc, centre=(xc, yc), rms=(sx, sy), orbital=E1 - E0)
+
+
+def main(n_real=400, seed=1):
+    d = dot()
+    g, psi0 = d['grid'], d['psi']
+    print(json.dumps(dict(dot_centre_nm=[round(v, 2) for v in d['centre']], dot_rms_nm=[round(v, 2) for v in d['rms']],
+                          orbital_meV=round(d['orbital'], 3))), flush=True)
     rng = np.random.default_rng(seed)
     for miscut in (0.05, 0.1, 0.2, 0.3, 0.5):
         R = np.array([abs(step_factor(g, psi0, staircase(miscut, rng.uniform(0, 360), rng.uniform(-500, 500)), oversample=4)) for _ in range(n_real)])

@@ -1,4 +1,4 @@
-{"check": "princeton_left_dot", "miscut_deg": 0.2, "monte_carlo_real_dot": 0.645, "gaussian_equivalent": 0.657}
+{"check": "princeton_left_dot", "miscut_deg": 0.2, "monte_carlo_real_dot": 0.767, "gaussian_equivalent": 0.803}
 {"miscut_deg": 0.05, "rms_x_nm": 4, "rms_y_nm": 4.0, "aspect": 1.0, "yield_r_half": 0.97}
 {"miscut_deg": 0.05, "rms_x_nm": 4, "rms_y_nm": 8.0, "aspect": 2.0, "yield_r_half": 0.953}
 {"miscut_deg": 0.05, "rms_x_nm": 4, "rms_y_nm": 12.0, "aspect": 3.0, "yield_r_half": 0.935}

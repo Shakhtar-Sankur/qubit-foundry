@@ -1,0 +1,11 @@
+{"check": "monte_carlo_real_dot", "miscut_deg": 0.2, "yield_r_half": 0.893, "stderr": 0.018, "gaussian_equivalent": 0.905}
+{"check": "monte_carlo_real_dot", "miscut_deg": 0.3, "yield_r_half": 0.82, "stderr": 0.022, "gaussian_equivalent": 0.858}
+{"check": "lithography", "w_plunger_nm": 18.0, "channel_nm": 38.0, "dot_rms_nm": [2.71, 3.4], "orbital_meV": 17.222, "yield_0p2": 0.906, "yield_0p3": 0.859}
+{"check": "lithography", "w_plunger_nm": 18.0, "channel_nm": 40.0, "dot_rms_nm": [2.71, 3.49], "orbital_meV": 16.332, "yield_0p2": 0.905, "yield_0p3": 0.857}
+{"check": "lithography", "w_plunger_nm": 18.0, "channel_nm": 42.0, "dot_rms_nm": [2.7, 3.59], "orbital_meV": 15.494, "yield_0p2": 0.903, "yield_0p3": 0.855}
+{"check": "lithography", "w_plunger_nm": 20.0, "channel_nm": 38.0, "dot_rms_nm": [2.73, 3.35], "orbital_meV": 17.721, "yield_0p2": 0.907, "yield_0p3": 0.86}
+{"check": "lithography", "w_plunger_nm": 20.0, "channel_nm": 40.0, "dot_rms_nm": [2.73, 3.45], "orbital_meV": 16.805, "yield_0p2": 0.905, "yield_0p3": 0.858}
+{"check": "lithography", "w_plunger_nm": 20.0, "channel_nm": 42.0, "dot_rms_nm": [2.72, 3.54], "orbital_meV": 15.941, "yield_0p2": 0.904, "yield_0p3": 0.856}
+{"check": "lithography", "w_plunger_nm": 22.0, "channel_nm": 38.0, "dot_rms_nm": [2.77, 3.31], "orbital_meV": 18.163, "yield_0p2": 0.907, "yield_0p3": 0.861}
+{"check": "lithography", "w_plunger_nm": 22.0, "channel_nm": 40.0, "dot_rms_nm": [2.76, 3.4], "orbital_meV": 17.224, "yield_0p2": 0.905, "yield_0p3": 0.858}
+{"check": "lithography", "w_plunger_nm": 22.0, "channel_nm": 42.0, "dot_rms_nm": [2.75, 3.49], "orbital_meV": 16.339, "yield_0p2": 0.904, "yield_0p3": 0.856}
