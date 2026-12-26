@@ -28,7 +28,7 @@ and is checked against exact results and against measured devices.
 | Tunnel coupling from the anticrossing gap versus detuning | done, tested |
 | Valley splitting: reduction by atomic interface steps, vertical gate field | done, tested (flat-interface strength is an input) |
 | Double-dot design workflow (barrier gate to t and J) | done, design demonstration (below; corrected 26 Dec) |
-| Qubit Yield Designer: valley-splitting yield over random interface steps | phases 1-2 done (estimator tested against an exact yield; geometry study) |
+| Qubit Yield Designer: valley-splitting yield over random interface steps | phases 1-3 done (estimator tested against an exact yield; geometry study; equal drive; double dots under lithography error) |
 | GPU path for large 3D grids | planned |
 
 ## Validation: Princeton silicon MOS double dot
@@ -170,10 +170,47 @@ widths 40-80 nm. 51 designs form a dot under the left plunger; best of each stac
   (80 to 40 nm: 78% to 77%).
 - The best design is robust to lithography: plunger or channel widths off by +-2 nm change its yield by less than 0.5
   points.
-- Caveat: at equal voltages a thinner stack also confines harder (orbital 3.8 to 16.8 meV) and puts a higher field across
-  the oxide; real thin-stack devices run at lower voltages. Part of the gain is the stronger drive, so the next phase
-  compares designs at equal orbital energy or equal oxide field, then optimises double dots (both dots and their tunnel
-  coupling) under +-2 nm lithography variation.
+- Caveat: at equal voltages a thinner stack also confines harder (orbital 3.8 to 16.8 meV); phase 3 removes this.
+
+**Phase 3: equal drive, and whole double dots.**
+
+*Equal drive* (`validation/yield_fair.py`). Each geometry's voltages are scaled together until the left dot's first
+excited orbital reaches the same target:
+
+| gate distance | target orbital | plunger voltage needed | rough oxide field (MV/cm) | dot rms (nm) | yield 0.2 deg | yield 0.3 deg |
+|---|---|---|---|---|---|---|
+| 52 nm (Princeton) | 4 meV | 1074 mV | 0.21 | 7.0 x 5.6 | 81% | 71% |
+| 30 nm | 4 meV | 274 mV | 0.09 | 7.1 x 5.7 | 80% | 71% |
+| 12 nm | 4 meV | 53 mV | 0.04 | 7.0 x 7.1 | 79% | 68% |
+| 52 nm (Princeton) | 8 meV | 3894 mV | 0.75 | 5.0 x 4.0 | 86% | 79% |
+| 30 nm | 8 meV | 1018 mV | 0.34 | 5.0 x 4.1 | 86% | 79% |
+| 12 nm | 8 meV | 216 mV | 0.18 | 4.2 x 5.0 | 86% | 79% |
+
+At equal confinement every geometry gives the same yield: the valley-splitting yield is set by how hard the dot is
+confined, not by the gate geometry as such. What geometry changes is the cost: a thin stack reaches the same dot with
+about 20 times less gate voltage and a fifth of the oxide field, so under any real voltage or oxide-field limit it can
+confine harder and keep more dots. (Oxide field here is plunger voltage over gate distance, a rough indicator only.)
+
+*Whole double dots under lithography error* (`validation/double_dot_robust.py`). At equal drive (4 meV orbital), the
+middle barrier is tuned for t = 30 µeV, then all gaps and all barrier widths are changed by -2, 0 and +2 nm at the same
+voltages. Valley yield of the pair: both dots keep more than half of E_VS,flat, with both dots seeing the same random
+staircase (0.2 deg, 300 layouts).
+
+| | Princeton stack (52 nm, 50 nm gates) | thin stack (12 nm, 20 nm gates) |
+|---|---|---|
+| t across the nine lithography corners | 3.3 to 113 µeV (factor 34) | 10.7 to 76 µeV (factor 7) |
+| corners with t inside 10-100 µeV | 3 of 9 | 9 of 9 |
+| most sensitive dimension | gap: +-2 nm moves t by about 4x each way | gap: +-2 nm moves t by about 2.4x each way |
+| pairs where both dots keep half of E_VS,flat | 61% | 68% |
+| correlation of the two dots' step factors | 0.01 | -0.17 |
+
+Tunnel coupling depends exponentially on the gaps between gates, so a 2 nm lithography error, normal for electron-beam
+lithography, can push a Princeton-stack device out of its operating window; the thin stack keeps every corner inside a
+factor-of-ten window. The two dots of a pair see almost independent step effects, so the pair yield is close to the
+product of the single-dot yields.
+
+Next: a wafer-level yield model, combining gate-dimension and threshold-voltage spreads with interface steps, checked
+against published 300 mm wafer statistics (Neyens et al., Nature 629, 80 (2024)).
 
 ## Tests with exact answers
 

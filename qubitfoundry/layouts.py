@@ -79,3 +79,17 @@ def left_dot(grid, U, w_plunger=W, w_barrier=W, gap=GAP, n_states=10, min_weight
     if len(idx) < 2:
         raise ValueError('fewer than two states localised in the left dot')
     return float(E[idx[0]]), float(E[idx[1]]), psi[idx[0]], w
+
+
+def dot_states(grid, U, side='left', w_plunger=W, w_barrier=W, gap=GAP, n_states=12, min_weight=0.9):
+    """Ground state and first excited orbital of the dot under the left or right plunger: the two lowest states with
+    at least min_weight of their probability on that side of the middle barrier's centre. Returns (E0, E1, psi0)."""
+    from .quantum import single_particle
+    c = centres(w_plunger, w_barrier, gap)
+    E, psi = single_particle(grid, U, n_states=n_states)
+    mask = grid.X < c['TM'] if side == 'left' else grid.X > c['TM']
+    w = np.array([np.sum(np.abs(p[mask]) ** 2) * grid.dA for p in psi])
+    idx = [k for k in range(len(E)) if w[k] >= min_weight]
+    if len(idx) < 2:
+        raise ValueError(f'fewer than two states localised in the {side} dot')
+    return float(E[idx[0]]), float(E[idx[1]]), psi[idx[0]]
