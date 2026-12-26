@@ -123,3 +123,43 @@ def test_tunnel_coupling_against_exact_double_well():
     assert abs(vals[1] - exact) / exact < 0.03, (vals, exact)
     extrapolated = 2 * vals[1] - vals[0]
     assert abs(extrapolated - exact) / exact < 0.005, (extrapolated, exact)
+
+
+def _gaussian_dot(hw=4.0, dx=0.5, half=40.0):
+    """Ground state of a 2D harmonic dot on a grid whose points sit at half-integer multiples of dx, so that
+    steps placed on integer multiples of dx fall exactly between grid points."""
+    x = np.arange(-half + dx / 2, half, dx)
+    g = Grid2D(x, x)
+    E, psi = single_particle(g, harmonic(g, hw), n_states=1)
+    l = np.sqrt(2 * T / hw)              # |psi|^2 ~ exp(-r^2 / l^2), l^2 = hbar / (m omega)
+    return g, psi[0], l
+
+
+def test_valley_single_step_against_exact():
+    """A straight monolayer step at x = s under a harmonic dot: R = P + (1 - P) exp(-i theta), with
+    P = (1 + erf(s / l)) / 2 the probability on the lower terrace. A step through the centre gives |cos(theta/2)|."""
+    from math import erf
+    from qubitfoundry.valley import step_factor, THETA
+    g, psi, l = _gaussian_dot()
+    assert abs(step_factor(g, psi, np.zeros(g.shape, int)) - 1) < 1e-9
+    for s in (0.0, 3.0, 7.5, -12.0):
+        n = (lambda s_: (lambda X, Y: (X >= s_).astype(int)))(s)
+        P = 0.5 * (1 + erf(s / l))
+        exact = P + (1 - P) * np.exp(-1j * THETA)
+        R = step_factor(g, psi, n)
+        assert abs(R - exact) < 3e-3, (s, R, exact)
+    assert abs(abs(step_factor(g, psi, lambda X, Y: (X >= 0).astype(int))) - abs(np.cos(THETA / 2))) < 3e-3
+
+
+def test_valley_staircase_against_exact():
+    """Regular staircase (miscut substrate) under a harmonic dot: R = sum_n P_n exp(-i theta n) with P_n the
+    exact Gaussian weight of terrace n. Steps fall anywhere inside grid cells; sub-cell sampling places them."""
+    from math import erf
+    from qubitfoundry.valley import step_factor, staircase, THETA, STEP
+    g, psi, l = _gaussian_dot(dx=0.5, half=36.0)
+    for miscut, offset in ((0.5, 0.0), (1.0, 2.0), (2.0, -1.0), (0.2, 5.3)):
+        L = STEP / np.tan(np.radians(miscut))
+        R = step_factor(g, psi, staircase(miscut, 0.0, offset), oversample=16)
+        cdf = lambda u: 0.5 * (1 + erf(u / l))
+        exact = sum((cdf(offset + (k + 1) * L) - cdf(offset + k * L)) * np.exp(-1j * THETA * k) for k in range(-60, 61))
+        assert abs(R - exact) < 3e-3, (miscut, R, exact)

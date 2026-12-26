@@ -26,6 +26,7 @@ and is checked against exact results and against measured devices.
 | Capacitance matrix of gates, reservoirs and dot (charging energy, lever arms) | done, tested |
 | Validation against a published few-electron silicon device | first device done (below) |
 | Tunnel coupling from the anticrossing gap versus detuning | done, tested |
+| Valley splitting: reduction by atomic interface steps, vertical gate field | done, tested (flat-interface strength is an input) |
 | Double-dot design workflow (barrier gate to t and J) | done, design demonstration (below) |
 | GPU path for large 3D grids | planned |
 
@@ -98,6 +99,44 @@ What it shows:
 Accuracy: the tunnel-coupling solver is checked against the exact double square well (below). J changes by about
 5% between 20 and 30 orbitals; below 0.01 µeV it is under the numerical resolution and is not reported.
 
+## Design demonstration: how atomic steps cut the valley splitting
+
+A silicon spin qubit needs its two lowest valley states well separated (valley splitting E_VS above the qubit's
+operating energies); too small a splitting is one of the main reasons silicon qubits fail. At a flat Si/SiO2 interface
+E_VS grows with the vertical field pressing the electron against it. Each atomic step (one monolayer, 0.136 nm)
+shifts the phase of the valley coupling by 0.84 pi, so a dot sitting over steps averages contributions that partly
+cancel: E_VS = E_VS,flat(F) x |R|, with R the dot-weighted average of the step phase (`qubitfoundry/valley.py`).
+
+|R| needs no fitted parameter: it follows from the dot's wavefunction and the step layout, and the code reproduces
+the exact results for a step and for a regular staircase under a harmonic dot (tests below). The flat-interface
+strength per unit field is not computed here; it enters as an explicit input.
+
+`validation/valley_design.py` takes the left dot of the Princeton layout (rms size 7.5 x 17.5 nm, first excited orbital
+0.64 meV, gate field 3.4 MV/m at the interface from the closed-form gates, no depletion charge) and draws 400 random
+step layouts per row:
+
+| interface steps | median abs(R) | 10th percentile | dots keeping more than half of E_VS,flat |
+|---|---|---|---|
+| miscut 0.05 deg (terraces 156 nm), random direction and position | 1.00 | 0.44 | 87% |
+| miscut 0.1 deg (78 nm) | 0.89 | 0.37 | 84% |
+| miscut 0.2 deg (39 nm) | 0.48 | 0.27 | 47% |
+| miscut 0.3 deg (26 nm) | 0.26 | 0.12 | 20% |
+| miscut 0.5 deg (16 nm) | 0.03 | 0.005 | 0% |
+| random steps, mean terrace 200 nm, meandering edges | 1.00 | 0.57 | 92% |
+| random steps, mean terrace 100 nm | 1.00 | 0.39 | 84% |
+| random steps, mean terrace 50 nm | 0.84 | 0.29 | 74% |
+| random steps, mean terrace 25 nm | 0.58 | 0.22 | 59% |
+
+What it shows: for this dot size, substrates within about 0.1 deg of (100) keep most of the valley splitting in most
+dots, and by 0.3 deg most dots lose most of it; the spread from dot to dot is large at every miscut, which is why valley
+splitting varies so much between nominally identical devices. Regular staircases hurt more than randomly spaced steps
+of the same mean density, because a regular staircase always puts steps under the dot.
+
+Context, not a validation: Yang et al. (Nature Communications 4, 2069 (2013)) measured E_VS of 0.3-0.8 meV in a
+silicon MOS dot, and report that flat-interface calculations exceed the measured values by more than 1 meV, which they
+attribute to interface roughness; reduction factors of this size are what the step model gives for terraces of a few
+tens of nm. Their device geometry is not given in enough detail to compute it here.
+
 ## Tests with exact answers
 
 `tests/test_exact.py` checks each part against a result that is known exactly or computed independently:
@@ -110,6 +149,8 @@ Accuracy: the tunnel-coupling solver is checked against the exact double square 
 | `test_parallel_plate_capacitance` | capacitance solver against the exact parallel-plate result | exact to 1e-6 |
 | `test_concentric_sphere_capacitance_converges` | sphere in a grounded shell; error must shrink as the grid is refined | 13% at h = a/3, 9% at h = a/6 |
 | `test_tunnel_coupling_against_exact_double_well` | tunnel coupling of a double square well against the exact splitting from the transcendental equation, at two grid spacings | +2.7% at 0.25 nm; extrapolated within 0.1% |
+| `test_valley_single_step_against_exact` | valley reduction factor for a straight monolayer step at four positions under a harmonic dot, against the exact Gaussian weights | within 2e-4 |
+| `test_valley_staircase_against_exact` | regular staircases (miscut 0.2-2 deg, terraces 4-39 nm) against the exact sum over terraces | within 2.3e-3 |
 | `test_two_electron_ci_against_exact_relative_motion` | singlet, triplet and exchange of two electrons in a harmonic trap against the separated centre-of-mass + relative-motion solution | within 0.02 meV |
 
 Run them with `python -m pytest tests` (numpy and scipy are the only dependencies).
@@ -117,7 +158,8 @@ Run them with `python -m pytest tests` (numpy and scipy are the only dependencie
 ## Model and its limits
 
 - Vertical motion is frozen in the lowest subband; its extent enters only through a softened Coulomb kernel.
-- Valley splitting and spin-orbit coupling are not included yet.
+- Valley splitting: only the step reduction factor and the gate field are computed; the flat-interface coupling
+  strength is an input, and alloy disorder (relevant for Si/SiGe) is not included. Spin-orbit coupling is not included.
 - The closed-form electrostatics assumes a uniform dielectric and a "frozen" surface between gates; the
   finite-difference solver includes the oxide/silicon contrast.
 - No disorder, interface charge or charge noise yet.
