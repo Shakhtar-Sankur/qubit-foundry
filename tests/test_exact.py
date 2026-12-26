@@ -1,0 +1,75 @@
+"""Checks against results that are known exactly or computed independently."""
+import numpy as np
+import scipy.sparse as sp
+import scipy.sparse.linalg as spla
+
+from qubitfoundry.units import HBAR2_2M0, M_T_SI, E2_4PIEPS0
+from qubitfoundry.electrostatics import Gate, gate_potential, poisson_layered, rect_potential
+from qubitfoundry.quantum import Grid2D, single_particle, exchange
+
+T = HBAR2_2M0 / M_T_SI          # hbar^2/(2m*) in meV nm^2
+
+
+def harmonic(grid, hw):
+    r2 = grid.X**2 + grid.Y**2
+    return hw**2 * r2 / (4 * T)
+
+
+def test_harmonic_levels():
+    """2D harmonic oscillator: E = hw (n + 1), with degeneracies 1, 2, 3, ..."""
+    hw = 4.0
+    x = np.linspace(-60, 60, 241)
+    g = Grid2D(x, x)
+    E, _ = single_particle(g, harmonic(g, hw), n_states=10)
+    exact = hw * np.array([1, 2, 2, 3, 3, 3, 4, 4, 4, 4])
+    assert np.max(np.abs(E - exact)) < 0.01 * hw, (E, exact)
+
+
+def test_gate_far_and_near():
+    """Deep under the middle of a huge gate the potential equals the gate voltage; far away it is zero."""
+    big = Gate('G', -5000, 5000, -5000, 5000, V=100.0)
+    assert abs(rect_potential(0.0, 0.0, 10.0, big) - 100.0) < 0.5      # edge correction ~ d/L
+    small = Gate('g', -10, 10, -10, 10, V=100.0)
+    assert abs(rect_potential(5000.0, 0.0, 10.0, small)) < 1e-3
+
+
+def test_analytic_vs_finite_difference():
+    """Closed-form gate potential (uniform dielectric) against a 3D finite-difference Laplace solve."""
+    gates = [Gate('P', -15, 15, -15, 15, V=100.0)]
+    x = np.arange(-120, 121, 2.0)
+    phi_fd, _, _ = poisson_layered(gates, x, x, z_top=120, t_ox=10, eps_ox=3.9, eps_si=3.9, dz=1.0)
+    X, Y = np.meshgrid(x, x, indexing='ij')
+    phi_an = gate_potential(X, Y, 10.0, gates)
+    c = len(x) // 2
+    # compare near the dot, where the finite box matters least
+    err = np.abs(phi_fd[c-15:c+16, c-15:c+16] - phi_an[c-15:c+16, c-15:c+16]).max()
+    assert err < 3.0, err          # mV, for a 100 mV gate
+
+
+def radial_energy(ell, hw, k, soft, n=4000, rmax=120.0):
+    """Lowest eigenvalue of the 2D relative motion of two particles in a harmonic trap with
+    interaction k/sqrt(r^2+soft^2), angular momentum ell (independent check of the CI).
+    Finite-volume form of -(t/r) d/dr (r dR/dr) + t ell^2/r^2 R + V R = E R, which is regular at r = 0."""
+    t_rel = 2 * T                 # reduced mass m/2
+    h = rmax / n
+    r = (np.arange(n) + 0.5) * h
+    rf = np.arange(1, n) * h      # faces between cells
+    V = hw**2 * r**2 / (4 * t_rel) + k / np.sqrt(r**2 + soft**2) + t_rel * ell**2 / r**2
+    main = np.zeros(n); main[:-1] += rf; main[1:] += rf; main[-1] += rmax   # R = 0 at rmax
+    A = sp.diags([-t_rel / h**2 * rf, t_rel / h**2 * main + r * V, -t_rel / h**2 * rf], [-1, 0, 1]).tocsc()
+    W = sp.diags(r).tocsc()
+    return spla.eigsh(A, k=1, M=W, sigma=0.0, which='LM')[0][0]
+
+
+def test_two_electron_ci_against_exact_relative_motion():
+    """Two electrons in a harmonic trap: CI singlet/triplet against the separated COM + relative solution."""
+    hw, soft, eps = 8.0, 2.0, 60.0          # weak interaction so a modest CI basis converges
+    k = E2_4PIEPS0 / eps
+    x = np.linspace(-50, 50, 161)
+    g = Grid2D(x, x)
+    J, info = exchange(g, harmonic(g, hw), n_orb=15, soft=soft, eps=eps)
+    Es = hw + radial_energy(0, hw, k, soft)
+    Et = hw + radial_energy(1, hw, k, soft)
+    assert abs(info['singlet'][0] - Es) < 0.02, (info['singlet'][0], Es)
+    assert abs(info['triplet'][0] - Et) < 0.02, (info['triplet'][0], Et)
+    assert abs(J - (Et - Es)) < 0.02, (J, Et - Es)
